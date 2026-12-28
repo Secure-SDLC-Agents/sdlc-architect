@@ -1,129 +1,68 @@
-# sdlc-plugin-template
+# sdlc-architect
 
-GitHub template repository for **SDLC Agents** plugins. Every agent repository (`sdlc-appsec`, `sdlc-iac`, …) starts from it, so all agents share one layout, one set of contracts and one CI.
+Claude Code plugin `architect` of [SDLC Agents](https://github.com/Secure-SDLC-Agents). Before code is written, it gives an application requirements that can be tested, an architecture with its decisions, and a threat model. A script checks the documents, so a gate does not depend on what a model says about its own work.
 
-> Creating a new agent? Click **Use this template** (or `gh repo create Secure-SDLC-Agents/sdlc-<domain> --template Secure-SDLC-Agents/sdlc-plugin-template --public`), then follow [TEMPLATE-CHECKLIST.md](TEMPLATE-CHECKLIST.md).
+Design and limits: [spec](https://github.com/Secure-SDLC-Agents/sdlc-hub/blob/main/docs/specs/sdlc-architect.md). Controls: [docs/CONTROLS.md](docs/CONTROLS.md).
 
-## Layout
+## Commands
 
-```text
-.claude-plugin/plugin.json      manifest: name, version, description, license, keywords, engines
-agents/example-reviewer.md      read-only reviewer subagent (pattern for every reviewer)
-skills/example-checklist/       domain checklist + references/ loaded on demand
-skills/review/                  slash command /example:review
-bin/example-findings            SARIF → findings converter, on PATH while the plugin is enabled
-scripts/                        Python 3.9+ standard-library helpers and their unittest suite
-schemas/                        vendored contracts from sdlc-hub + SOURCE (hub commit)
-evals/<case>/                   prompt.md + graders/*.md, run locally with `claude plugin eval`
-docs/CONTROLS.md                control IDs this plugin owns
-```
+Only you can start them. Each one shows you a document before it writes it.
 
-The rules behind this layout are in the hub's [agent design standard](https://github.com/Secure-SDLC-Agents/sdlc-hub/blob/main/docs/standards/agent-design-standard.md).
+| Command | What it does |
+|---|---|
+| `/architect:requirements` | Asks you about the app and writes `docs/sdlc/01-requirements.md` |
+| `/architect:design` | Compares options with you, writes `docs/sdlc/02-architecture.md` and its decision records |
+| `/architect:adr "<title>"` | Writes one decision record in `docs/sdlc/adr/` |
+| `/architect:threat-model` | Finds threats, rates them with you, writes `docs/sdlc/03-threat-model.md` |
+| `/architect:review [requirements\|design]` | Runs the check, then a fresh reviewer that did not write the documents |
+
+A normal order: `/architect:requirements`, `/architect:review`, `/sdlc:gate requirements`, `/architect:design`, `/architect:threat-model`, `/architect:review`, `/sdlc:gate design`.
 
 ## Install
 
-Needs Claude Code 2.1.334 or later (`engines` in `plugin.json`) and Python 3.9 or later for the helpers.
-
-Plugins are installed from the `sdlc-hub` marketplace, which pins each plugin to a release tag and commit SHA:
-
-```text
-/plugin install example --marketplace Secure-SDLC-Agents/sdlc-hub
-```
-
-To link an application, add the hub to the app's `.claude/settings.json` (`extraKnownMarketplaces` + `enabledPlugins`) and install with `--scope project`; the hub's README has the full steps.
-
-## Develop and test locally
+Needs Claude Code 2.1.334 or later, Python 3.9 or later, and an app that is linked with `/sdlc:init` ([`sdlc-core`](https://github.com/Secure-SDLC-Agents/sdlc-core)). Run this in the app's folder:
 
 ```bash
-claude plugin validate --strict .                  # manifest, agents, skills
-python3 -m unittest discover -s scripts/tests -v   # helper scripts
-claude --plugin-dir .                              # try the plugin in a session without installing it
+claude plugin install architect@sdlc-hub --scope project
 ```
 
-Claude Code 2.1.336 to 2.1.345 fail `--strict` on every plugin that has a `bin/` folder. Use another version to validate.
+## Helpers
 
-**Evals run on your machine, never in CI** (decision D17 in the hub). They call a model and count toward your Claude plan, so CI has no API key and runs only free checks. Run them before a release, 3 runs per case (the default), and put the results in the pull request:
+Both are Python scripts without dependencies. They print JSON.
 
-```bash
-claude plugin eval . --ablation none --no-publish --max-cost-usd 2
-```
-
-- `--ablation none` skips the comparison run without the plugin.
-- `--no-publish` keeps the report on your machine; `evals/results/` is git-ignored.
-- While tuning, run one case once: add `--case <name> --runs 1`.
-- An eval run cannot ask for permission. When a case runs a helper, grant it by name and by full path: `--allow-tools "Bash(example-findings *)" "Bash($PWD/bin/example-findings *)"`.
-
-## Findings converter
-
-`bin/example-findings` turns SARIF 2.1.0 reports into one `sdlc-findings/v1` document. Python 3.9 or later, standard library only.
-
-```bash
-example-findings --domain APPSEC --producer example --control-map map.json \
-  --output .sdlc/findings/example.json semgrep.sarif
-```
-
-**Which results become findings.** SARIF gives each result a `kind`; the default is `fail`.
-
-| `kind` | Result |
+| Helper | Use |
 |---|---|
-| `fail`, missing or unknown | A finding |
-| `pass`, `notApplicable`, `informational` | Skipped: the tool says there is no problem |
-| `open`, `review` | A finding with `confidence: low`. The tool could not decide, and "not decided" is not "passed", so a person checks it. The evidence says so |
+| `architect-check [--phase requirements\|design] [--record]` | Checks the documents. Exit code 0: pass, 1: fail, 2: the app is not linked or a file cannot be used. `--record` writes the problems to `.sdlc/findings/architect.json` |
+| `architect-threats [--request JSON]` | Lists or records threats. Exit code 1: the request has errors and nothing was recorded |
 
-A suppressed result, for example one with a `nosemgrep` comment, stays a finding, and its evidence says that it was suppressed. Only `.sdlc/exceptions.yaml` accepts a risk, because an exception has an owner and an end date.
+`architect-check` also runs in CI, for example `python3 <plugin>/scripts/architect_check.py --project .`. Open threats are not in Git, so in CI a threat model with open threats fails the check: only the machine that has them can confirm their number.
 
-An `open` or `review` finding can still block a gate, like any other finding of its severity. Fix it, or accept the risk with an owner and an end date.
+## What it does not do
 
-**Severity.** The first of these that has a value wins:
+- The check proves form and links: every requirement has a test, every flow was analysed. It does not prove that the content is right. The reviewer and you do that.
+- A threat model lists what was found. It never proves that nothing else exists.
+- It does not review application code (`sdlc-appsec`), tests (`sdlc-testing`) or pipelines (`sdlc-cicd`).
 
-1. the control map;
-2. `properties.claudeSecurityPlugin.severity`, from Anthropic's `claude-security` plugin. Unknown values are ignored;
-3. `security-severity`, a CVSS-style score;
-4. the SARIF `level` of the result, then of the rule.
+## Data
 
-A `claude-security` finding that is older than the scanned change keeps its real severity and stays `open`. Its evidence says that it is older, and the gate treats it like any other finding. Without a known severity it becomes `medium` (or the rule's default level), because its `level: note` states its age and not its severity.
+Nothing leaves your machine except your normal Claude Code session. In a public repository the committed threat model names only mitigated threats and the number of open ones. Their details stay in `.sdlc/findings/architect.json`, which Git ignores. Keep that file: no other copy exists.
 
-**Confidence.** The first of these that has a value wins:
+## Develop
 
-1. `low` for `open` and `review` results;
-2. `properties.claudeSecurityPlugin.confidence`;
-3. `properties["zizmor/confidence"]`, from zizmor;
-4. the rule's tag `LOW CONFIDENCE`, `MEDIUM CONFIDENCE` or `HIGH CONFIDENCE`, from Semgrep, which gives every rule the precision `very-high`;
-5. the rule's `precision`, a CodeQL convention;
-6. `medium`.
-
-At assurance level `high` a medium finding blocks a gate only when its confidence is `high`, so this value matters.
-
-**Control map.** Each entry maps a rule id glob to a control ID, or to an object with `control`, `severity` or both:
-
-```json
-{
-  "rules": {
-    "*.md5-used-as-password": { "control": "APPSEC-001", "severity": "critical" },
-    "generic.secrets.*": { "severity": "high" },
-    "javascript.*": "APPSEC-002"
-  }
-}
+```bash
+claude plugin validate --strict .
+python3 -m unittest discover -s scripts/tests
+claude --plugin-dir .
 ```
 
-- The first matching entry that sets a value wins, separately for control and severity. Put specific globs first.
-- When the map changes a severity, the evidence names both values.
-- Use it to correct a scanner's rating for every app. Do not lower a severity to get one app through a gate: that needs an entry in `.sdlc/exceptions.yaml`, with an owner and an end date.
+**Evals** call a model and count toward your Claude plan, so they run on your machine and never in CI. `strict` cases must pass 3 of 3 runs, `lenient` ones 2 of 3.
 
-**Output.** `--output` writes only `.sdlc/findings/<name>.json` in the current folder, so run it from the project root. It refuses every other path, also when `..` or a symbolic link leads there. It also refuses the name `sdlc.json` in any case: that file belongs to `sdlc-core`, and `sdlc-gate` never lets its findings block. Use the plugin's own name. Without `--output` the document goes to standard output.
+```bash
+claude plugin eval . --scaffold --ablation none --no-publish --max-cost-usd 15 -j 2 --allow-tools Write Edit "Bash(architect-check *)" "Bash(architect-threats *)" "Bash($PWD/bin/architect-check *)" "Bash($PWD/bin/architect-threats *)"
+```
 
-**Exit codes.** 0: converted. 1: a finding is at or above `--fail-on`. 2: usage, input or output error.
-
-## Release
-
-1. Merge the change through a PR, with Conventional Commit messages and an updated `CHANGELOG.md` and `version` in `plugin.json`.
-2. Tag the merged commit: `claude plugin tag --push` (creates `<plugin>--v<version>`).
-3. Open a PR in `sdlc-hub` that moves this plugin's marketplace entry to the new tag and commit SHA.
-
-## Security
-
-Report vulnerabilities privately; see [SECURITY.md](SECURITY.md).
+Add `--case <name> --runs 1` to try one case. The scaffolds copy the example app in `scripts/tests/fixtures/good-app`, which the unit tests use too.
 
 ## License
 
-[Apache-2.0](LICENSE)
+Apache-2.0. The file `skills/requirements-guide/references/asvs-5.0.0.json` has requirement ids and levels from the [OWASP ASVS](https://github.com/OWASP/ASVS) 5.0.0, © The OWASP Foundation, under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

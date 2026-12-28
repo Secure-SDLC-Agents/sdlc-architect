@@ -1,0 +1,15 @@
+schema: sdlc-state/v1
+current_phase: design
+phases:
+  inception:
+    status: approved
+    approved_by: Owner
+    date: 2026-12-01
+    gate_report: docs/sdlc/reports/sdlc/2026-12-01-gate-inception.md
+  requirements:
+    status: approved
+    approved_by: Owner
+    date: 2026-12-02
+    gate_report: docs/sdlc/reports/sdlc/2026-12-02-gate-requirements.md
+  design:
+    status: in-progress
