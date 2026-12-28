@@ -20,4 +20,4 @@ High problems block the gate at the assurance level `standard`. Medium and low o
 | ARCH-002 | document or table missing, ASVS level too low, chapter not decided, chapter that applies without a requirement | unknown ASVS id, empty cell |
 | ARCH-003 | document or table missing, requirement without a place | no diagram, unknown component, kind or requirement, invalid or repeated id, empty cell |
 | ARCH-004 | – | no record, missing section, fewer than two options, no valid status, decision still proposed; a wrong file name is low |
-| ARCH-005 | document or table missing, component or flow not analysed, design changed since the analysis, mitigation that is not a requirement, number of open threats differs, threat not rated by the owner | STRIDE category missing for the kind of element, unknown element |
+| ARCH-005 | document or table missing, component or flow not analysed, design changed since the analysis, mitigation that is not a requirement, number of open threats differs, open threat listed as mitigated or named in a public repository, threat not rated by the owner | STRIDE category missing for the kind of element, unknown element |

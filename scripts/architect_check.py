@@ -315,10 +315,12 @@ class Checker:
         missing = sorted(design.elements - analysed - {row.cells["element"] for row in table.rows}) if table else []
         if missing:
             self.add(control, "element-not-analysed", "high", f"Not analysed: {', '.join(missing)}", "Analyse them with /architect:threat-model.", path)
-        self._mitigated(document, required)
-        self._open_threats(document)
+        threats = docs.threats_of(docs.read_findings(self.project))
+        still_open = [item for item in threats if item["status"] in ("open", "accepted-risk")]
+        self._mitigated(document, required, {item["id"] for item in still_open})
+        self._open_threats(document, threats, still_open)
 
-    def _mitigated(self, document: Document, required: Set[str]) -> None:
+    def _mitigated(self, document: Document, required: Set[str], still_open: Set[str]) -> None:
         control, path = "ARCH-005", THREAT_MODEL
         table = document.table("mitigated threats", ("threat", "mitigated by"))
         for row in table.rows if table else []:
@@ -326,18 +328,27 @@ class Checker:
             if not ids or ids - required:
                 self.add(control, "mitigation-unknown", "high", f"{row.cells['threat'][:40]}: the mitigation is not a quality or security requirement",
                          f"Name an existing NFR or SEC id from {REQUIREMENTS}.", path, row)
+            if row.cells["threat"] in still_open:
+                self.add(control, "threat-still-open", "high", f"{row.cells['threat'][:40]} is listed as mitigated, but it is open",
+                         "Remove the row, or record how the threat is mitigated.", path, row)
 
-    def _open_threats(self, document: Document) -> None:
+    def _open_threats(self, document: Document, threats: List[Dict[str, Any]], still_open: List[Dict[str, Any]]) -> None:
         control, path = "ARCH-005", THREAT_MODEL
-        threats = docs.threats_of(docs.read_findings(self.project))
-        still_open = [item for item in threats if item["status"] in ("open", "accepted-risk")]
         stated = document.value("Open threats")
         number = re.match(r"[0-9]+\b", stated[1]) if stated else None
         if number is None or int(number.group(0)) != len(still_open):
             self.add(control, "open-threats-differ", "high",
                      f"{path} and the findings file do not have the same number of open threats",
                      f"{docs.FINDINGS} is not in Git. Run the check on the machine that has it, or repeat /architect:threat-model.", path)
-        unrated = [item["id"] for item in still_open if docs.UNRATED in item.get("references", [])]
+        if self.profile.public:
+            text = " ".join((docs.read_text(self.project, path) or "").split()).casefold()
+            named = [item["id"] for item in still_open
+                     if item["id"].casefold() in text or " ".join(str(item.get("title", "")).split()).casefold() in text]
+            if named:
+                self.add(control, "open-threat-published", "high", f"The document names threats that are still open: {', '.join(named)[:120]}",
+                         "Remove them before you commit: the repository is public. If they were pushed, treat them as known to attackers.", path)
+        unrated = [item["id"] for item in threats
+                   if item["status"] != "false-positive" and docs.UNRATED in item.get("references", [])]
         if unrated:
             self.add(control, "threat-unrated", "high", f"The owner has not rated these threats: {', '.join(unrated)[:140]}",
                      "Rate them with /architect:threat-model.", path)

@@ -155,6 +155,30 @@ class DesignTests(AppTest):
         self.assertEqual(self.rules(), [("ARCH-005", "threat-unrated")])
 
 
+    def test_a_mitigated_threat_needs_a_rating_too(self):
+        self.threats(threat(rated_by_owner=None, status="mitigated", mitigated_by=["SEC-007"]))
+        self.assertEqual(self.rules(), [("ARCH-005", "threat-unrated")])
+
+    def test_a_public_document_must_not_name_an_open_threat(self):
+        item = self.threats(threat())["threats"][0]
+        self.edit(MODEL, "Open threats: 0", "Open threats: 1")
+        clean = (self.app / MODEL).read_text(encoding="utf-8")
+        for text in (item["id"], "tasks are read\non the way", "<!-- Tasks are read on the way -->"):
+            with self.subTest(text):
+                (self.app / MODEL).write_text(clean + "\n" + text + "\n", encoding="utf-8")
+                self.assertEqual(self.rules(), [("ARCH-005", "open-threat-published")])
+        self.edit(".sdlc/profile.yaml", "visibility: public", "visibility: private")
+        self.assertEqual(self.rules(), [])
+
+    def test_an_open_threat_cannot_be_listed_as_mitigated(self):
+        self.edit(".sdlc/profile.yaml", "visibility: public", "visibility: private")
+        item = self.threats(threat())["threats"][0]
+        self.edit(MODEL, "Open threats: 0", "Open threats: 1")
+        path = self.app / MODEL
+        path.write_text(path.read_text(encoding="utf-8") + f"| {item['id']} | I | DF-001 | Tasks are read on the way | high | SEC-007 |\n", encoding="utf-8")
+        self.assertEqual(self.rules(), [("ARCH-005", "threat-still-open")])
+
+
 class RecordTests(AppTest):
     def record(self, phase="design"):
         return self.check(phase, "--record")[1]

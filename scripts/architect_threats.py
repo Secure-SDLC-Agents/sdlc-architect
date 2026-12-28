@@ -69,6 +69,7 @@ def _checked(item: Any, elements: Set[str], required: Set[str], known: Dict[str,
         if name in item:
             value = item[name]
             _need(isinstance(value, str) and bool(value.strip()) and len(value) <= limit, f"{name} must be text of 1 to {limit} characters")
+            _need(not re.search(r"[\x00-\x08\x0b-\x1f\x7f\ud800-\udfff]", value), f"{name} contains characters that are not text")
             _need(not SECRET.search(value), f"{name} looks like it contains a secret; describe where it is instead")
     if "id" in item:
         _need(isinstance(item["id"], str) and THREAT_ID.fullmatch(item["id"]) is not None and item["id"] in known, "id is not a recorded threat")

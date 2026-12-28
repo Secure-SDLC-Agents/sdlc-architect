@@ -76,6 +76,11 @@ class ThreatTests(AppTest):
         self.refused("looks like it contains a secret", threat(scenario=f"The key {key} is in the log."))
         self.assertNotIn(key, json.dumps(self.threats(threat(scenario=f"The key {key} is in the log."), code=1)))
 
+    def test_text_that_cannot_be_stored_is_refused(self):
+        self.refused("not text", threat(title="broken \ud800"))
+        self.refused("not text", threat(scenario="bell \x07"))
+        self.threats(threat(scenario="Two\nlines, and Urdu: خطرہ"))
+
     def test_requests_that_are_not_a_threat_list_are_refused(self):
         for request in ("", "{", "[]", '{"threats": []}', '{"threats": {}}', '{"threats": [], "x": 1}'):
             with self.subTest(request):
