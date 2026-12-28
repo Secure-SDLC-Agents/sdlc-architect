@@ -8,9 +8,13 @@ repository:
 stack:
   language: typescript
   databases: [postgresql]
+hosting:
+  cloud: aws
+  runtime: ec2-docker-compose
+  environments: [prod]
 exposure: internet
 data:
-  classification: internal
+  classification: confidential
   pii: true
   payments: false
   health: false

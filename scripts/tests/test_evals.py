@@ -55,6 +55,9 @@ class EvalTests(unittest.TestCase):
                     fields, body = frontmatter(path)
                     self.assertLessEqual(set(fields), GRADER_KEYS[fields["type"]])
                     self.assertTrue(body)
+                    if "target" in fields:  # without a target, the grader reads the last message
+                        self.assertEqual(fields.get("source"), "file")
+                        self.assertIn("path", fields)
                     if fields["type"] == "regex":
                         re.compile(fields["pattern"].strip("'"))
 

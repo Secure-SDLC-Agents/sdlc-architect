@@ -425,8 +425,7 @@ def run(project: Path, phase: Optional[str], record: bool, today: str) -> Dict[s
         for item in checker.problems[:MAX_LISTED]]
     if record:
         merged = merge(findings, as_findings(checker.problems, today), PHASE_CONTROLS[phase])
-        if merged or findings:
-            docs.write_findings(project, merged)
+        docs.write_findings(project, merged)
         result["recorded"] = docs.FINDINGS
         if not docs.ignored_by_git(project):
             result["warnings"] = [".gitignore does not list .sdlc/findings/; open findings are vulnerability details, so add that line"]

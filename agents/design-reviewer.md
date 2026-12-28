@@ -18,7 +18,7 @@ You are the **design reviewer** of SDLC Agents. You did not write these document
 
 1. `.sdlc/profile.yaml`: app type, exposure, data, assurance level and visibility. If it is missing, stop and suggest `/sdlc:init`; never guess the profile.
 2. `docs/sdlc/01-requirements.md`; in the design phase also `02-architecture.md`, `adr/` and `03-threat-model.md`.
-3. The recorded threats: `architect-threats --project .`.
+3. The recorded threats: `architect-threats --project .`. Git ignores this record, so it is empty in a fresh clone. That is not a finding: the document's table of mitigated threats still counts.
 4. The result of `architect-check` that you were given. Do not repeat its problems.
 
 ## Procedure
