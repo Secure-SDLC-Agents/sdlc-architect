@@ -35,6 +35,14 @@ jobs:
         run: npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" # zizmor: ignore[adhoc-packages]
       - name: Validate manifest, agents, skills and commands
         run: claude plugin validate --strict .
+      - name: Vendored schemas match sdlc-hub
+        run: |
+          commit=$(sed -n 's/^hub_commit: \([0-9a-f]\{40\}\)$/\1/p' schemas/SOURCE)
+          test -n "$commit"
+          for file in schemas/*.json; do
+            grep -qx "  - $(basename "$file")" schemas/SOURCE
+            curl -fsS --retry 3 --retry-all-errors "https://raw.githubusercontent.com/Secure-SDLC-Agents/sdlc-hub/$commit/$file" | cmp - "$file"
+          done
 
   scripts:
     name: Helper script tests
