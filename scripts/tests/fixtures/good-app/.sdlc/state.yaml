@@ -6,10 +6,12 @@ phases:
     approved_by: Owner
     date: 2026-12-01
     gate_report: docs/sdlc/reports/sdlc/2026-12-01-gate-inception.md
+    evidence: [docs/sdlc/reports/sdlc/2026-12-01-gate-inception.md]
   requirements:
     status: approved
     approved_by: Owner
     date: 2026-12-02
     gate_report: docs/sdlc/reports/sdlc/2026-12-02-gate-requirements.md
+    evidence: [docs/sdlc/01-requirements.md]
   design:
     status: in-progress

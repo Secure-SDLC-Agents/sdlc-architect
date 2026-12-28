@@ -217,10 +217,13 @@ class RecordTests(AppTest):
         self.record()
         self.assertEqual(len({item["id"] for item in self.stored()}), 2)
 
-    def test_nothing_is_written_without_record_or_without_problems(self):
+    def test_nothing_is_written_without_record(self):
         self.check()
-        self.record()
         self.assertFalse((self.app / docs.FINDINGS).exists())
+
+    def test_the_file_named_in_the_result_exists_also_without_problems(self):
+        self.assertTrue((self.app / self.record()["recorded"]).is_file())
+        self.assertEqual(self.stored(), [])
 
     def test_a_missing_ignore_line_is_a_warning(self):
         self.assertNotIn("warnings", self.record())
