@@ -38,14 +38,14 @@ flowchart LR
 
 | ID | From | To | Data | Protection |
 |---|---|---|---|---|
-| DF-001 | Person | Reverse proxy | Credentials, session token in a header, tasks | TLS 1.2 or later; request size and rate limits |
+| DF-001 | Person | Reverse proxy | Credentials, one-time and recovery codes, session token in a header, tasks | TLS 1.2 or later; request size and rate limits |
 | DF-002 | Reverse proxy | API | The same requests | Private container network; the API port is not published |
 | DF-003 | API | Database | Accounts, sessions, tasks | Own role with rights on rows only; parameters in every query |
-| DF-004 | API | Mail provider | Email address, reset link | TLS; the link is valid for 30 minutes and works once |
+| DF-004 | API | Mail provider | Email address; links to confirm the address, reset the password or delete the account | TLS; each link is valid for 30 minutes and works once |
 | DF-005 | Backup job | Database | Full dump | Role that can only read |
 | DF-006 | Backup job | Backup store | Encrypted dump | TLS; the server may add dumps but not read, replace or delete them |
 | DF-007 | API | Log service | Security events without bodies, tokens or passwords | TLS; the server's role can only add events |
-| DF-008 | Parameter store | API | Database and mail credentials | TLS; the server's role reads only its own parameters |
+| DF-008 | Parameter store | API | Database and mail credentials, the key for authenticator secrets | TLS; the server's role reads only its own parameters |
 | DF-009 | Pipeline | API | The new release | TLS; short-lived identity that only the `main` branch can use |
 | DF-010 | Maintainer | API | Commands on the server | The cloud's session service with a second factor; every session is logged; no open SSH port |
 
@@ -57,7 +57,9 @@ flowchart LR
 | NFR-002 | Backup job, Backup store, an alert when a night has no dump, and the restore runbook |
 | SEC-001, SEC-002, SEC-005 | API: one data layer that takes the person's id as a required argument |
 | SEC-012 | API: one function writes every response |
-| SEC-003, SEC-015 | The API: a local list of leaked passwords, counters for each pair of account and address and for each account, and the check of the one-time code |
+| SEC-003, SEC-015 | The API: a local list of leaked passwords, counters for each pair of account and address and for each account, and the check of the one-time code with the time of the last one used |
+| SEC-016, SEC-017 | The API: it encrypts the authenticator secret before it is stored, and keeps only hashes of the recovery codes; Parameter store: the key |
+| SEC-018 | The API: a reset ends in a normal sign-in; a daily job deletes accounts 7 days after the link was used |
 | SEC-004, SEC-006 | API and Database ([ADR 0001](adr/0001-sessions-in-the-database.md)) |
 | SEC-007 | Reverse proxy; mail client settings of the API |
 | SEC-008 | Database roles; parameter store; access to the server only through the cloud's session service |

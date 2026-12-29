@@ -4,6 +4,10 @@ All notable changes to this plugin are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+### Changed
+- The requirements guide asks for the whole life of a password, a second factor or an API key: setup, wrong attempts, storage and loss.
+- The example app of the evals has these rules for its second factor.
+
 ## [0.1.0] - 2026-12-29
 
 ### Added
