@@ -2,7 +2,7 @@
 
 Method: STRIDE for each component and data flow, and abuse cases for each endpoint. The owner rated each threat.
 
-- Design: `671565ab8fa7`
+- Design: `312c990f378d`
 - Open threats: 0
 
 ## Coverage
@@ -39,6 +39,9 @@ Method: STRIDE for each component and data flow, and abuse cases for each endpoi
 | ARCH-F-64882f33a67a | I | DF-001 | Traffic is read on the way | high | SEC-007 |
 | ARCH-F-68cd07e6b079 | T | DF-003 | Input changes a database query | high | SEC-001 |
 | ARCH-F-d90765b69af4 | S | DF-001 | Guessed or leaked passwords open accounts | high | SEC-003 |
+| ARCH-F-a081b4c13b5f | S | API | One-time codes are guessed or used twice | high | SEC-003, SEC-015 |
+| ARCH-F-d3973ca179bb | I | Database | A copy of the database gives valid one-time codes | high | SEC-016 |
+| ARCH-F-f43cf3cc2d41 | S | Mail provider | Somebody who can read the mail gets around the second factor | high | SEC-018 |
 | ARCH-F-9cd4692a515c | S | Maintainer | A stolen maintainer account opens the server | high | SEC-014 |
 | ARCH-F-c6eccec82545 | E | Pipeline | A changed workflow or a stolen token deploys other code | high | SEC-014 |
 | ARCH-F-0a844618345a | D | Reverse proxy | Many requests exhaust the server | medium | NFR-001, SEC-003 |

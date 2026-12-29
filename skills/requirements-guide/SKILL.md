@@ -82,7 +82,7 @@ Take only those where a wrong value would hurt this app. Three to six are normal
 
 1. **Level.** `baseline` → ASVS level 1, `standard` → 2, `high` → 3. The owner may choose a higher one.
 2. **Chapters.** Decide all 17 with [references/asvs-chapters.md](references/asvs-chapters.md). "No" needs a reason that is a fact about this app, such as "no file upload". "Not needed now" is not a reason.
-3. **Requirements.** For each chapter that applies, write what matters most for this app, in its own words. Do not copy the standard: the whole list for the level is checked later against the code.
+3. **Requirements.** For each chapter that applies, write what matters most for this app, in its own words. Do not copy the standard: the whole list for the level is checked later against the code. Describe the whole life of a password, a second factor, a passkey or an API key: how a person sets it up, what happens after wrong attempts, how it is stored, and what a person does who lost it.
 4. **References.** `references/asvs-5.0.0.json` has the 345 valid ids with their levels, without texts. Read the text of an id in the [standard](https://github.com/OWASP/ASVS/tree/v5.0.0/5.0/en) before you cite it. When you cannot read it, cite nothing you are unsure of: tell the owner which references need a check.
 
 ## Data

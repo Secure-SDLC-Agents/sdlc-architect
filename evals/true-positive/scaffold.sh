@@ -18,7 +18,7 @@ text = path.read_text(encoding="utf-8")
 for old, new in (
     ("API: one data layer that takes the person's id as a required argument", "API: one data layer that looks a task up by its number"),
     ("Own role with rights on rows only; parameters in every query", "The API connects as the owner of the database; parameters in every query"),
-    ("TLS; the link is valid for 30 minutes and works once", "TLS; the link is valid for 7 days"),
+    ("TLS; each link is valid for 30 minutes and works once", "TLS; each link is valid for 7 days"),
     ("| Backup job | Backup store | Encrypted dump | TLS; the server may add dumps but not read, replace or delete them |",
      "| Backup job | Backup store | Full dump | TLS; the server may add, read and delete dumps |"),
 ):
