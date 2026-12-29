@@ -60,6 +60,7 @@ class EvalTests(unittest.TestCase):
                         self.assertIn("path", fields)
                     if fields["type"] == "regex":
                         re.compile(fields["pattern"].strip("'"))
+                        self.assertNotRegex(fields["pattern"], r"\(\?[a-zA-Z]", "the runner is JavaScript, which has no inline flags such as (?i)")
 
     def test_scaffolds(self):
         for case, (_, code) in CASES.items():
