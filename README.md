@@ -26,6 +26,8 @@ Needs Claude Code 2.1.334 or later, Python 3.9 or later, and an app that is link
 claude plugin install architect@sdlc-hub --scope project
 ```
 
+`sdlc` 0.1.0 does not have the ARCH controls in its catalog yet, so its gate does not list them. Problems that `/architect:review` records already block that gate. Later versions of `sdlc` also run `architect-check` in the gate.
+
 ## Helpers
 
 Both are Python scripts without dependencies. They print JSON.
